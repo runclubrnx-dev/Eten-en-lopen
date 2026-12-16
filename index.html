@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Eten &amp; Lopen</title>
+<meta name="claude:search" content="Voedingsapp voor een loper in een moderne mobiele stijl. Dagoverzicht met calorie-ring en macro-balken, snel eten toevoegen met automatische schatting, analyse van je eten rond je runs, en import van een Garmin .fit-bestand. Doelen passen zich aan je trainingsdag aan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#5b3df5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Eten &amp; Lopen">
+<style>
+:root{--bg:#f3f1ff;--card:#fff;--ink:#1c1840;--mut:#6b6890;--line:#e3e0f7;--acc:#5b3df5;--accs:#ece8ff;--warn:#c2262d;--bar:#e8e5fa;--c1:#d9600f;--c2:#0e8f80;--c3:#b98a00;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13112b;--card:#1d1a43;--ink:#f2f0ff;--mut:#a09dc9;--line:#2c2860;--acc:#9b87ff;--accs:#2b2670;--warn:#ff6b70;--bar:#2a2660;--on:#13112b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13112b;--card:#1d1a43;--ink:#f2f0ff;--mut:#a09dc9;--line:#2c2860;--acc:#9b87ff;--accs:#2b2670;--warn:#ff6b70;--bar:#2a2660;--on:#13112b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px 14px 110px}main.in{animation:in .25s}@keyframes in{from{opacity:0}}@media (prefers-reduced-motion:reduce){main.in{animation:none}}
+h3{font-size:1.15rem;margin:0 0 10px}h4{margin:14px 0 4px;font-size:.95rem;color:var(--mut)}
+.card{background:var(--card);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 1px 0 var(--line)}
+.row{display:flex;align-items:center;gap:8px}.sp{justify-content:space-between}
+label{display:block;font-size:.88rem;color:var(--mut);margin:8px 0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid transparent;border-radius:14px;padding:11px 12px;width:100%;margin-top:4px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}textarea{min-height:90px}
+button{font:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:14px;padding:10px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.p{background:var(--acc);color:var(--on);font-weight:700}button.big{padding:14px 22px;margin-top:12px}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.g4{grid-template-columns:repeat(4,1fr)}
+.hint{color:var(--mut);font-size:.86rem;margin:6px 0}.warn{color:var(--warn)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chip{border-radius:99px;padding:10px 16px;font-size:.95rem;min-height:44px}.chip.on{background:var(--acc);color:var(--on);font-weight:700}
+.strip{display:flex;gap:4px;align-items:center}.dy{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;background:none;border-radius:16px}
+.dy small{color:var(--mut)}.dy b{font-size:1.1rem}.dy.on{background:var(--acc);color:var(--on)}.dy.on small{color:var(--on)}
+.dot{width:5px;height:5px;border-radius:50%;background:transparent;display:block}.dot.on{background:var(--c2)}.x{background:none;padding:6px 10px;color:var(--mut);min-width:44px;min-height:44px}
+.hero{display:flex;flex-direction:column;gap:14px}.rw{position:relative;width:170px;height:170px;margin:0 auto}.rw svg{width:100%;height:100%}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.rc b{font-size:2.4rem;line-height:1}.rc small{color:var(--mut)}
+.pl{margin:6px 0}.pl small{color:var(--mut);font-weight:400}.pl .row{font-size:.9rem;margin-bottom:4px}
+.bar{height:9px;background:var(--bar);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}.bar.o i{background:var(--warn)!important}
+.it{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.it small{display:block;color:var(--mut)}
+.sum{font-weight:700;margin:8px 0}summary{cursor:pointer;color:var(--acc);font-weight:600;margin:6px 0}
+.btn{display:inline-block;background:var(--accs);color:var(--acc);font-weight:700;border-radius:14px;padding:12px 16px;margin:10px 0 0;cursor:pointer;position:relative}.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.done{text-decoration:line-through;color:var(--mut)}.srow{display:flex;align-items:center;gap:8px;margin:6px 0}.srow span{width:70px;color:var(--mut);font-size:.88rem}.srow select{margin:0}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));height:54px;border-radius:27px;background:var(--acc);color:var(--on);font-weight:700;padding:0 22px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;background:rgba(10,8,30,.5);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sh{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px}.seg button{flex:1;background:none}.seg button.on{background:var(--acc);color:var(--on);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:4}
+nav button{flex:1;background:none;border-radius:0;padding:9px 0;font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}nav button svg{width:24px;height:24px}nav button.on{color:var(--acc);font-weight:700}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;z-index:9;text-align:center}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}thead th{color:var(--mut);font-weight:600;border-top:0}
+</style></head><body><main id="app"></main><nav id="nav" aria-label="Hoofdmenu"></nav>
+<script>
+const KEY='eten-lopen-v1',SL=['ontbijt','lunch','avond','snack'];
+const T={rust:'Rust',rustig:'Regeneratief',lang:'Lang',interval:'Interval',drempel:'Drempel',kracht:'Kracht'},TN={rust:'Rustdag',rustig:'Regeneratieve run',lang:'Lange duurloop (LSD)',interval:'Interval / VO2max',drempel:'Drempelrun',kracht:'Krachttraining'};
+const seed=[
+{id:'r1',n:'Havermout met banaan',kcal:420,p:15,c:70,f:9,i:['80 g havermout','300 ml melk','1 banaan']},
+{id:'r2',n:'Boterhammen met kaas en ei',kcal:450,p:24,c:50,f:16,i:['3 sneden brood','2 plakken kaas','2 eieren']},
+{id:'r3',n:'Griekse yoghurt met fruit',kcal:350,p:28,c:40,f:8,i:['250 g Griekse yoghurt','100 g blauwe bessen','30 g granola']},
+{id:'r4',n:'Pasta met kip en tomatensaus',kcal:780,p:48,c:95,f:18,i:['100 g pasta','120 g kipfilet','200 g tomatensaus','1 ui']},
+{id:'r5',n:'Rijst met kip en groenten',kcal:650,p:45,c:80,f:12,i:['90 g rijst','120 g kipfilet','200 g roerbakgroenten']},
+{id:'r6',n:'Omelet met groenten',kcal:380,p:26,c:10,f:26,i:['3 eieren','100 g champignons','1 paprika']}];
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.set=Object.assign({kg:70,base:2400,pers:2,prot:1.6,carb:{rust:4,rustig:5,interval:7,lang:7},extra:{rust:0,rustig:500,interval:900,lang:1000}},S.set||{});
+S.rec=S.rec||seed;['carb','extra'].forEach(q=>{S.set[q]=Object.assign({kracht:q==='carb'?4:400,drempel:q==='carb'?6:800},S.set[q])});S.sched=S.sched||['rust','lang','rustig','interval','kracht','drempel','rustig'];['menu','plan','log','run','chk','foods'].forEach(k=>S[k]=S[k]||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mon=d=>add(d,-((d.getDay()+6)%7));
+const fmt=d=>d.toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'short'});
+const fp=p=>{const q=Math.round(p*60);return Math.floor(q/60)+':'+String(q%60).padStart(2,'0')};
+const sched=k=>S.sched[(new Date(k+'T12:00').getDay()+6)%7]||'rust';
+const ML={ontbijt:'Ontbijt',snack:'Tussendoortje',lunch:'Lunch',avond:'Diner'},nowSlot=()=>{const h=new Date().getHours();return h<10?'ontbijt':h<12?'snack':h<14?'lunch':h<17?'snack':'avond'};
+const R=id=>S.rec.find(r=>r.id===id),v=id=>document.getElementById(id).value;
+let tab='vandaag',day=new Date(),wk=mon(new Date()),sheet=0,sw='gewoon',fresh=1,ro=0;
+const sum=a=>a.reduce((t,x)=>({kcal:t.kcal+(+x.kcal||0),p:t.p+(+x.p||0),c:t.c+(+x.c||0),f:t.f+(+x.f||0)}),{kcal:0,p:0,c:0,f:0});
+function target(k){const t=S.plan[k]||sched(k),s=S.set,r=S.run[k];
+ const kcal=s.base+(r&&r.kcal!==''&&r.kcal!=null?+r.kcal:s.extra[t]),c=s.kg*s.carb[t],p=s.kg*s.prot;
+ return{t,kcal,c,p,f:Math.max(0,(kcal-4*c-4*p)/9)}}
+const num=(id,l,ph)=>`<label>${l}<input id="${id}" type="number" step="any" placeholder="${ph||''}"></label>`;
+const rf=(k,f,l,r)=>`<label>${l}<input type="number" step="any" value="${r[f]??''}" onchange="setRun('${k}','${f}',this.value)"></label>`;
+const chipsT=(k,sel)=>`<div class="chips">${Object.entries(T).map(([q,l])=>`<button class="chip ${q===sel?'on':''}" aria-pressed="${q===sel}" onclick="setPlan('${k}','${q}')">${l}</button>`).join('')}</div>`;
+const ring=(a,t)=>{const c=2*Math.PI*54,f=Math.min(1,t?a/t:0);return`<svg viewBox="0 0 130 130" role="img" aria-label="${Math.round(a)} van ${Math.round(t)} kcal gegeten"><circle cx="65" cy="65" r="54" fill="none" stroke="var(--bar)" stroke-width="13"/><circle cx="65" cy="65" r="54" fill="none" stroke="${a>t*1.05?'var(--warn)':'var(--acc)'}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 65 65)"/></svg>`};
+const pill=(l,a,t,c)=>`<div class="pl"><div class="row sp"><span>${l}</span><b>${Math.round(a)}<small> / ${Math.round(t)} g</small></b></div><div class="bar ${a>t*1.05?'o':''}"><i style="width:${Math.min(100,t?a/t*100:0)}%;background:${c}"></i></div></div>`;
+
+function vandaag(){const k=iso(day),g=target(k),L=S.log[k]||[],tot=sum(L),r=S.run[k]||{},m=S.menu[k]||{},ws=mon(day),has=+r.km>0;
+ let h=`<div class="strip"><button class="x" onclick="mv(-7)" aria-label="Vorige week">‹</button>${[0,1,2,3,4,5,6].map(i=>{const d=add(ws,i),q=iso(d);return`<button class="dy ${q===k?'on':''}" aria-pressed="${q===k}" aria-label="${fmt(d)}${(S.log[q]||[]).length?', eten gelogd':''}" onclick="setDay('${q}')"><small>${['ma','di','wo','do','vr','za','zo'][i]}</small><b>${d.getDate()}</b><i class="dot ${(S.log[q]||[]).length?'on':''}"></i></button>`}).join('')}<button class="x" onclick="mv(7)" aria-label="Volgende week">›</button></div>`;
+ h+=`<section class="card hero"><div class="rw">${ring(tot.kcal,g.kcal)}<div class="rc"><b>${Math.round(tot.kcal)}</b><small>van ${Math.round(g.kcal)} kcal</small></div></div><div>${pill('Koolhydraten',tot.c,g.c,'var(--c1)')}${pill('Eiwit',tot.p,g.p,'var(--c2)')}${pill('Vet',tot.f,g.f,'var(--c3)')}</div></section>`;
+ const feel=[1,2,3,4,5].map(n=>`<button class="chip ${+r.feel===n?'on':''}" aria-pressed="${+r.feel===n}" onclick="setRun('${k}','feel',${n})">${['Zwaar','Moeilijk','Oké','Goed','Top'][n-1]}</button>`).join('');
+ h+=`<section class="card"><h3>Training</h3>${chipsT(k,g.t)}<p class="sum">${has?r.km+' km · '+r.min+' min · '+fp(r.min/r.km)+'/km'+(r.hr?' · hartslag '+r.hr:'')+(r.kcal?' · '+r.kcal+' kcal':''):'Nog geen run ingevuld'}</p>
+<label class="btn">Garmin .fit importeren<input type="file" class="vh" onchange="imp(this)"></label>
+<details ${(!has||ro)?'open':''} ontoggle="ro=this.open"><summary>Run zelf invullen</summary><div class="g">${rf(k,'km','Afstand (km)',r)}${rf(k,'min','Duur (min)',r)}${rf(k,'hr','Gem. hartslag',r)}${rf(k,'kcal','Verbrand (kcal)',r)}</div><p class="hint">Hoe voelde de run?</p><div class="chips">${feel}</div></details></section>`;
+ const grp=(t,w)=>{const a=L.map((x,i)=>[x,i]).filter(([x])=>(x.when||'gewoon')===w);return a.length?`<h4>${t}</h4>`+a.map(([x,i])=>`<div class="it"><div><b>${esc(x.n)}</b><small>${x.slot?ML[x.slot]+' · ':''}${Math.round(x.kcal)} kcal · ${Math.round(x.c)} g koolh.${x.mins?' · '+x.mins+' min '+(w==='voor'?'ervoor':'erna'):''}</small></div><button class="x" onclick="del('${k}',${i})" aria-label="Verwijder">✕</button></div>`).join(''):''};
+ h+=`<section class="card"><h3>Gegeten</h3><div class="chips"><button class="chip" onclick="openS('voor')">+ Voor run</button><button class="chip" onclick="openS('gewoon')">+ Maaltijd</button><button class="chip" onclick="openS('na')">+ Na run</button></div>${grp('Voor de run','voor')}${grp('Maaltijden','gewoon')}${grp('Na de run','na')}${L.length?'':'<p class="hint">Nog niets gelogd. Tik op + om iets toe te voegen.</p>'}</section>`;
+ return h}
+
+let RF=[];
+const sheetH=k=>{RF=Object.values(S.foods).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,6);
+ return`<div class="ov" onclick="if(event.target===this)closeS()"><div class="sh" role="dialog" aria-modal="true" aria-label="Eten toevoegen"><div class="row sp"><h3>Wat heb je gegeten?</h3><button class="x" onclick="closeS()" aria-label="Sluiten">✕</button></div>
+<div class="seg">${[['voor','Voor run'],['gewoon','Maaltijd'],['na','Na run']].map(([q,l])=>`<button data-m="${q}" aria-pressed="${q===sw}" class="${q===sw?'on':''}" onclick="setMoment('${q}')">${l}</button>`).join('')}</div>
+<div id="mmw" ${sw==='gewoon'?'hidden':''}>${num('mm','Hoeveel minuten voor of na de run?','bv. 90')}</div>
+<label>Typ wat je at<input id="mn" list="fl" oninput="fillFood()" autocomplete="off" placeholder="bv. 150 g gekookte pasta + 1 banaan"><datalist id="fl">${Object.values(S.foods).map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist></label>
+${RF.length?`<p class="hint">Eerder gegeten, tik om te kiezen</p><div class="chips">${RF.map((x,i)=>`<button class="chip" onclick="pick(${i})">${esc(x.n)}</button>`).join('')}</div>`:''}
+<p class="sum" id="es"></p><p class="hint" id="eh">Typ met hoeveelheid, dan worden de waarden geschat. Combineer met +.</p>
+<details><summary>Waarden, aantal of maaltijd aanpassen</summary><div class="g g4">${num('mk','kcal')}${num('mc','Koolh. g')}${num('mp','Eiwit g')}${num('mf','Vet g')}</div>
+<div class="g"><label>Porties<input id="ma" type="number" step="any" value="1"></label><label>Maaltijd<select id="ms"><option value="">Kies (optioneel)</option>${[['ontbijt','Ontbijt'],['snack','Tussendoortje'],['lunch','Lunch'],['avond','Diner']].map(([q,l])=>`<option value="${q}" ${q===nowSlot()?'selected':''}>${l}</option>`).join('')}</select></label></div></details>
+<button class="p big" style="width:100%" onclick="addManual('${k}')">Toevoegen</button></div></div>`};
+function pick(i){document.getElementById('mn').value=RF[i].n;fillFood()}
+const bkCard=()=>`<section class="card"><h3>Back-up</h3><p class="hint">Gebruik je de app op een andere plek of via je beginscherm, dan heeft die versie eigen gegevens. Kopieer hier je gegevens en plak ze daar bij Herstellen.</p><label>Mijn gegevens<textarea id="bk" readonly onfocus="this.select()">${esc(JSON.stringify(S))}</textarea></label><button onclick="copyBk()">Kopieer</button><label>Herstellen uit back-up<textarea id="bi" placeholder="Plak hier je back-up"></textarea></label><button class="p" onclick="restoreBk()">Herstel</button></section>`;
+function copyBk(){const t=document.getElementById('bk');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('Gekopieerd'),()=>toast('Selecteer de tekst en kopieer die zelf'))}catch(e){toast('Selecteer de tekst en kopieer die zelf')}}
+function restoreBk(){try{const o=JSON.parse(v('bi'));if(!o||typeof o!=='object'||!o.set)throw 0;S=o;save();render();toast('Back-up hersteld')}catch(e){toast('Dit is geen geldige back-up')}}
+const setSched=(i,t)=>{S.sched[i]=t;save()};
+function inst(){const s=S.set,f=(id,l,x)=>`<label>${l}<input id="${id}" type="number" step="any" value="${x}" onchange="setS()"></label>`;
+ return`<section class="card"><h3>Jouw gegevens</h3><div class="g">${f('s_kg','Gewicht (kg)',s.kg)}${f('s_base','Basis kcal zonder training',s.base)}${f('s_prot','Eiwit (g per kg)',s.prot)}</div></section>
+<section class="card"><h3>Per trainingstype</h3>`+Object.entries(TN).map(([k,l])=>`<div class="g"><label>${l}: koolh. g/kg<input id="c_${k}" type="number" step="any" value="${s.carb[k]}" onchange="setS()"></label><label>Extra kcal<input id="e_${k}" type="number" value="${s.extra[k]}" onchange="setS()"></label></div>`).join('')+
+ `<p class="hint">Richtwaarden om mee te starten, geen medisch of diëtistisch advies. Het gewicht staat nog op 70 kg: pas het aan.</p></section>`}
+function weekOv(){const rows=[];let km=0,min=0,nr=0,ek=0,tk=0,nd=0;
+ for(let i=6;i>=0;i--){const d=add(new Date(),-i),k=iso(d),g=target(k),L=S.log[k]||[],t=sum(L),r=S.run[k]||{};if(!L.length&&!(+r.km>0))continue;
+  if(+r.km>0){km+=+r.km;min+=+r.min||0;nr++}if(L.length){ek+=t.kcal;tk+=g.kcal;nd++}
+  rows.push(`<tr><th scope="row">${fmt(d)}</th><td>${TN[g.t]}</td><td>${+r.km>0?r.km+' km':'–'}</td><td>${L.length?Math.round(t.kcal)+' / '+Math.round(g.kcal):'–'}</td><td>${L.length?Math.round(t.c)+' / '+Math.round(g.c):'–'}</td></tr>`)}
+ if(!rows.length)return'';
+ return`<section class="card"><h3>Laatste 7 dagen</h3><p class="sum">${nr?nr+' run'+(nr>1?'s':'')+' · '+Math.round(km*10)/10+' km · gemiddeld '+fp(min/km)+'/km':'Nog geen runs'}${nd?' · eten gemiddeld '+Math.round(ek/tk*100)+'% van je doel':''}</p><div class="tw"><table><thead><tr><th scope="col">Dag</th><th scope="col">Training</th><th scope="col">Run</th><th scope="col">kcal (gegeten / doel)</th><th scope="col">Koolh. g (gegeten / doel)</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`}
+function meer(){return`<section class="card"><h3>Standaard weekschema</h3><p class="hint">Bepaalt je doelen per dag. Bij Vandaag kun je per dag afwijken.</p>`+['ma','di','wo','do','vr','za','zo'].map((d,i)=>`<div class="srow"><span>${d}</span><select aria-label="Training op ${d}" onchange="setSched(${i},this.value);render()">${Object.entries(TN).map(([q,l])=>`<option value="${q}" ${S.sched[i]===q?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')+'</section>'+inst()+bkCard()}
+const FT=[
+[/gekookte? pasta|pasta gekookt/,158,31,5.8,.9],[/pasta|spaghetti|macaroni|penne|tagliatelle|fusilli/,360,72,13,1.5],
+[/gekookte? rijst/,130,28,2.7,.3],[/rijstwafel/,387,81,8,3,9],[/rijst/,350,78,7,.6],[/couscous|bulgur/,360,72,13,1.5],
+[/havermout|haver/,370,60,13,7],[/muesli|cruesli|granola/,420,65,9,13],[/aardappel/,77,17,2,.1,100],[/friet|frieten|patat/,310,40,4,15],
+[/broodje|pistolet|baguette|piccolo/,270,50,9,3,60],[/boterham|brood|sneden/,250,46,9,2.5,35],[/wrap|tortilla/,300,50,8,7,60],
+[/sportdrank|isotone/,25,6,0,0],[/cola|limonade/,42,10.6,0,0],[/sap/,46,11,.1,.1],[/koffie|thee/,1,0,.1,0],
+[/banaan|bananen/,89,23,1.1,.3,120],[/appel/,52,14,.3,.2,150],[/sinaasappel|mandarijn/,47,12,.9,.1,130],[/bessen|aardbei|druiven/,55,13,.7,.3],[/peer/,57,15,.4,.1,150],[/rozijnen/,300,79,3,.5],
+[/griekse yoghurt/,97,4,9,5],[/skyr|kwark/,65,4,11,.3],[/yoghurt/,60,5,4,3],[/chocolademelk/,70,10,3.3,2],[/melk/,46,4.8,3.4,1.6],[/kaas/,350,.5,25,28,20],[/\bei(eren)?\b|omelet/,143,.7,12.6,9.5,55],
+[/kip/,110,0,23,2],[/gehakt/,250,0,17,20],[/tonijn/,110,0,25,1],[/zalm/,200,0,20,13],[/\bham\b|vleeswaren/,110,1,18,4,15],
+[/pindakaas/,600,12,25,50],[/jam/,250,60,.5,0],[/honing/,304,82,.3,0],[/boter|margarine/,740,.5,.5,82],[/olijfolie|olie/,880,0,0,100],[/suiker/,400,100,0,0],[/chocolade|reep/,540,55,6,32],[/noten|amandelen|walnoten/,600,15,20,52],
+[/champignon/,22,3,3,.3],[/paprika/,30,6,1,.3,150],[/\bui\b|uien/,40,9,1.1,.1,100],[/tomatensaus|pastasaus/,40,7,1.5,.5],[/tomaat|tomaten/,18,3.9,.9,.2,100],[/linzen/,116,20,9,.4],[/kikkererwten|bonen/,150,22,9,2.5],[/groente|broccoli|wortel|spinazie|sla\b|komkommer/,30,5,2,.3]];
+function est(text){const t={kcal:0,c:0,p:0,f:0,miss:[]};
+ text.toLowerCase().split(/\n|\+|,\s/).map(s=>s.trim()).filter(Boolean).forEach(s=>{
+  const m=s.match(/^(\d+(?:[.,]\d+)?)\s*(kg|ml|el|tl|stuks?|sneden|snede|plakken|plak|st|g|l)?\b\s*(?:van\s+)?(.*)$/),name=m?m[3]:s,r=FT.find(x=>x[0].test(name));
+  if(!r){t.miss.push(s);return}
+  const u=(m&&m[2])||'',q=m?parseFloat(m[1].replace(',','.')):1,g=(!m||!u||/^(st|sneden|snede|plak)/.test(u))?q*(r[5]||100):q*({kg:1000,g:1,ml:1,l:1000,el:15,tl:5}[u]);
+  t.kcal+=r[1]*g/100;t.c+=r[2]*g/100;t.p+=r[3]*g/100;t.f+=r[4]*g/100});
+ return t}
+function fillFood(){const n=v('mn').trim(),x=S.foods[n.toLowerCase()],h=document.getElementById('eh'),tip='Typ met hoeveelheid, dan worden de waarden geschat. Combineer met +.';let o=x&&{kcal:x.kcal,c:x.c,p:x.p,f:x.f},msg=n?'':tip;
+ if(x)msg='Uit je opgeslagen producten.';
+ else if(n){const e=est(n);if(e.kcal>0){o={kcal:Math.round(e.kcal),c:Math.round(e.c),p:Math.round(e.p),f:Math.round(e.f)};msg='Geschat met gemiddelde waarden. Controleer en pas aan.'+(e.miss.length?' Niet herkend: '+e.miss.join(', ')+'.':'')}else msg='Niet herkend. Vul de waarden zelf in, of combineer met +.'}
+ if(o)['mk','mc','mp','mf'].forEach((id,i)=>{document.getElementById(id).value=[o.kcal,o.c,o.p,o.f][i]});h.textContent=msg;document.getElementById('es').textContent=o?'≈ '+o.kcal+' kcal · '+o.c+' g koolh. · '+o.p+' g eiwit':''}
+
+function ins(){const s=S.set,avg=a=>a.reduce((t,x)=>t+x,0)/a.length;
+ const I=Object.entries(S.run).filter(([k,r])=>+r.km>0&&+r.min>0).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,r])=>{const L=S.log[k]||[],V=L.filter(x=>x.when==='voor'),N=L.filter(x=>x.when==='na'),mm=V.map(x=>x.mins).filter(Boolean),pre=sum(V),post=sum(N);
+  return{k,r,t:target(k).t,pace:r.min/r.km,pre,post,np:V.length>0,nq:N.length>0,pc:pre.c/s.kg,qc:post.c/s.kg,gap:mm.length?Math.min(...mm):null}});
+ let h=weekOv()+'<section class="card"><p class="hint">Log bij Vandaag je eten als voor of na de run. Hier zie je het verband en suggesties. Algemene richtlijnen, geen medisch advies.</p></section>';
+ if(!I.length)return h+'<section class="card"><p class="hint">Nog geen runs met afstand en duur. Importeer of vul er een in bij Vandaag.</p></section>';
+ h+=I.map(x=>{const tips=[];
+  if(!x.np)tips.push('Geen eten voor de run ingevuld, dus nog geen verband te zien.');
+  else{if(x.pc<1&&['interval','lang','drempel'].includes(x.t))tips.push('Weinig koolhydraten voor een zware of lange training. Richtlijnen noemen vaak 1–4 g/kg in de uren ervoor. Probeer meer en kijk of je gevoel of hartslag verandert.');
+   if(x.gap!=null&&x.gap<45&&x.pre.kcal>300)tips.push('Veel eten vlak voor de start kan zwaar vallen. Eet 2–3 uur ervoor, of kies vlak voor de start iets lichts.')}
+  if(!x.nq)tips.push('Nog geen herstelmaaltijd ingevuld.');
+  else if(x.post.p<20||x.qc<1)tips.push('Na een zware training noemen richtlijnen vaak ruwweg 20–30 g eiwit en ongeveer 1 g/kg koolhydraten binnen een paar uur.');
+  const sm=o=>o.kcal?Math.round(o.kcal)+' kcal, '+Math.round(o.c)+' g koolh., '+Math.round(o.p)+' g eiwit':'niet ingevuld';
+  return`<section class="card"><h3>${fmt(new Date(x.k+'T12:00'))}: ${TN[x.t].toLowerCase()}</h3><p class="sum">${x.r.km} km in ${x.r.min} min (${fp(x.pace)}/km)${x.r.hr?', hartslag '+x.r.hr:''}${x.r.feel?', gevoel '+x.r.feel+'/5':''}</p><p class="hint">Voor: ${sm(x.pre)}${x.gap!=null?' ('+x.gap+' min ervoor)':''}<br>Na: ${sm(x.post)}</p>${tips.map(t=>`<p class="warn">${t}</p>`).join('')}</section>`}).join('');
+ let c='';Object.keys(T).forEach(t=>{const A=I.filter(x=>x.t===t&&x.np),hi=A.filter(x=>x.pc>=1),lo=A.filter(x=>x.pc<1);
+  if(hi.length>=2&&lo.length>=2){const g=a=>{const f=a.filter(x=>x.r.feel).map(x=>+x.r.feel),q=a.filter(x=>x.r.hr).map(x=>+x.r.hr);return fp(avg(a.map(x=>x.pace)))+'/km'+(q.length?', hartslag '+Math.round(avg(q)):'')+(f.length?', gevoel '+avg(f).toFixed(1)+'/5':'')};
+   c+='<p>'+TN[t]+': met 1 g/kg koolhydraten of meer vooraf ('+hi.length+'×): '+g(hi)+'. Met minder ('+lo.length+'×): '+g(lo)+'.</p>'}});
+ return(c?'<section class="card"><h3>Vergelijking</h3>'+c+'<p class="hint">Met weinig runs is dit geen bewijs. Tempo, weer en slaap spelen ook mee.</p></section>':'')+h}
+
+function parseFit(b){const d=new DataView(b),hs=d.getUint8(0),end=Math.min(b.byteLength-2,hs+d.getUint32(4,true)),D={},R={ses:null,laps:[]};let p=hs;
+ while(p<end){const h=d.getUint8(p++);let df;
+  if(h&0x80){df=D[(h>>5)&3];if(!df)break}
+  else if(h&0x40){const lt=h&15,le=d.getUint8(p+1)===0,gm=d.getUint16(p+2,le),n=d.getUint8(p+4),f=[];p+=5;
+   for(let i=0;i<n;i++){f.push([d.getUint8(p),d.getUint8(p+1)]);p+=3}
+   let dv=0;if(h&0x20){const m=d.getUint8(p++);for(let i=0;i<m;i++){dv+=d.getUint8(p+1);p+=3}}
+   D[lt]={gm,le,f,dv};continue}
+  else{df=D[h&15];if(!df)break}
+  const o={};df.f.forEach(([id,sz])=>{if(sz===1)o[id]=d.getUint8(p);else if(sz===2)o[id]=d.getUint16(p,df.le);else if(sz===4)o[id]=d.getUint32(p,df.le);p+=sz});p+=df.dv;
+  if(df.gm===18)R.ses=o;else if(df.gm===19)R.laps.push(o)}
+ return R}
+function imp(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const R=parseFit(rd.result),s=R.ses;if(!s||!s[9]||!s[2])throw 0;
+ const k=iso(new Date((s[2]+631065600)*1000)),km=Math.round(s[9]/1000)/100,min=Math.round(s[8]/60000),act=R.laps.filter(l=>l[23]===0).length;
+ S.run[k]=Object.assign(S.run[k]||{},{km,min,hr:s[16]||'',kcal:s[11]||''});if(!S.plan[k])S.plan[k]=act>=3?'interval':(km>=16||min>=90?'lang':'rustig');
+ day=new Date(k+'T12:00');save();render();toast('Run van '+fmt(day)+' geïmporteerd: '+km+' km in '+min+' min')}catch(e){toast('Dit bestand kon ik niet lezen. Gebruik het originele .fit-bestand van een activiteit.')}};rd.readAsArrayBuffer(f);inp.value=''}
+function toast(t){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e);setTimeout(()=>{e.textContent=t},50);setTimeout(()=>e.remove(),4000)}
+
+const V={vandaag,inzicht:ins,meer},TABS=[['vandaag','<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>','Vandaag'],['inzicht','<path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/>','Inzicht'],['meer','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>','Meer']];
+function render(){const a=document.getElementById('app');a.className=fresh?'in':'';fresh=0;
+ a.innerHTML=V[tab]()+(tab==='vandaag'?(sheet?sheetH(iso(day)):'<button class="fab" onclick="openS()">+ Eten toevoegen</button>'):'');
+ document.getElementById('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg>${l}</button>`).join('')}
+const go=t=>{tab=t;sheet=0;fresh=1;render();scrollTo(0,0)},mv=n=>{day=add(day,n);fresh=1;render()},setDay=q=>{day=new Date(q+'T12:00');render()},wmv=n=>{wk=add(wk,7*n);fresh=1;render()};
+const openS=m=>{sheet=1;sw=m||'gewoon';render();document.getElementById('mn').focus()},closeS=()=>{sheet=0;render()};
+function setMoment(m){sw=m;document.querySelectorAll('.seg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===m)});document.getElementById('mmw').hidden=m==='gewoon'}
+const setPlan=(k,q)=>{S.plan[k]=q;save();render()},setRun=(k,f,x)=>{(S.run[k]=S.run[k]||{})[f]=x;save();render()},setMenu=(k,s,x)=>{(S.menu[k]=S.menu[k]||{})[s]=x;save();render()};
+const whn=()=>({when:sw==='gewoon'?undefined:sw,mins:sw==='gewoon'?undefined:(+v('mm')||undefined),slot:v('ms')||undefined});
+function addManual(k){const n=v('mn').trim();if(!n)return;const c=+v('mc')||0,p=+v('mp')||0,f=+v('mf')||0,kc=v('mk')!==''?+v('mk'):Math.round(4*c+4*p+9*f),a=+v('ma')||1;
+ S.foods[n.toLowerCase()]={n,kcal:kc,c,p,f,t:Date.now()};(S.log[k]=S.log[k]||[]).push(Object.assign({n:a===1?n:n+' ('+a+'×)',kcal:kc*a,c:c*a,p:p*a,f:f*a},whn()));sheet=0;save();render()}
+const del=(k,i)=>{S.log[k].splice(i,1);save();render()};
+function setS(){const s=S.set;s.kg=+v('s_kg')||70;s.base=+v('s_base')||2400;s.prot=+v('s_prot')||1.6;Object.keys(T).forEach(k=>{s.carb[k]=+v('c_'+k)||0;s.extra[k]=+v('e_'+k)||0});save()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeS()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
