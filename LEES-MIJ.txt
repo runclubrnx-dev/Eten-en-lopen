@@ -1,0 +1,22 @@
+Eten & Lopen: installeerbare app
+================================
+
+Dit pakket is een webapp die je op je telefoon als echte app installeert.
+Alles blijft op je eigen toestel. Er is geen account of server nodig, alleen een plek om de bestanden gratis te zetten.
+
+1. Zet de map online (kies een van deze)
+   - Netlify: ga naar app.netlify.com/drop en sleep deze map (of de zip uitgepakt) erin. Maak een gratis account zodat de site blijft staan.
+   - GitHub Pages: maak een gratis repository, upload alle bestanden en zet bij Settings > Pages de branch "main" aan.
+   - Cloudflare Pages werkt ook.
+   Je krijgt een link zoals https://jouwnaam.netlify.app
+
+2. Installeer op je telefoon
+   - iPhone: open de link in Safari, tik op Deel en kies "Zet op beginscherm".
+   - Android: open de link in Chrome, tik op het menu en kies "App installeren" of "Toevoegen aan startscherm".
+
+3. Gegevens overzetten
+   De geinstalleerde app begint leeg. Heb je al gegevens in de versie op claude.ai?
+   Ga daar naar Meer > Back-up, kopieer de tekst, en plak die in de nieuwe app bij Meer > Herstellen.
+
+Offline gebruik: na het eerste openen werkt de app ook zonder internet.
+Bestanden: index.html (de app), manifest.webmanifest, sw.js (offline), icon-192.png, icon-512.png.

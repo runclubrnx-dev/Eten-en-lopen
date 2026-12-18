@@ -82,16 +82,29 @@ const ring=(a,t)=>{const c=2*Math.PI*54,f=Math.min(1,t?a/t:0);return`<svg viewBo
 const pill=(l,a,t,c)=>`<div class="pl"><div class="row sp"><span>${l}</span><b>${Math.round(a)}<small> / ${Math.round(t)} g</small></b></div><div class="bar ${a>t*1.05?'o':''}"><i style="width:${Math.min(100,t?a/t*100:0)}%;background:${c}"></i></div></div>`;
 
 let ro2=0;
+const TG={kids:'Kinderen wakker',feest:'Feestdag of feest',avond:'Avondactiviteit',laat:'Laat naar bed',stress:'Stress of drukte',alcohol:'Alcohol',ziek:'Niet fit of ziek',warm:'Warm of onrustig geslapen'};
+const rcWhy=k=>{const c=S.rcv[k]||{},a=(c.tags||[]).map(t=>TG[t]).filter(Boolean);if(c.note)a.push('“'+c.note+'”');return a.join(', ')};
+const rcWhyP=k=>rcWhy(k)?`<p class="hint">Mogelijke oorzaken: ${esc(rcWhy(k))}</p>`:'';
+const tg=(k,t)=>{const o=S.rcv[k]=S.rcv[k]||{},a=o.tags=o.tags||[],i=a.indexOf(t);if(i>=0)a.splice(i,1);else a.push(t);ro2=1;save();render()};
+const setNote=(k,x)=>{const o=S.rcv[k]=S.rcv[k]||{};x=x.trim();if(x)o.note=x;else delete o.note;ro2=1;save();render()};
+function tagCard(){const D=Object.entries(S.rcv).filter(([k,c])=>c&&(c.sl>0||c.hrv>0||c.rhr>0)),o=[];
+ const av=(a,f)=>{const z=a.map(([k,c])=>+c[f]).filter(x=>x>0);return z.length?avg(z):null};
+ Object.keys(TG).forEach(t=>{const w=D.filter(([k,c])=>(c.tags||[]).includes(t)),n=D.filter(([k,c])=>!(c.tags||[]).includes(t));if(w.length<2||n.length<2)return;
+  const q=[['sl','slaapscore'],['hrv','HRV'],['rhr','rusthartslag']].map(([f,l])=>{const a=av(w,f),b=av(n,f);return a!=null&&b!=null?l+' '+Math.round(a)+' tegenover '+Math.round(b):''}).filter(Boolean);
+  if(q.length)o.push(TG[t]+' ('+w.length+'×): '+q.join(', ')+'.')});
+ const R=Object.entries(S.rcv).filter(([k,c])=>c&&(c.note||(c.tags||[]).length)).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6);
+ if(!R.length&&!o.length)return'';
+ return`<section class="card"><h3>Wat beïnvloedt je herstel?</h3>${o.length?o.map(t=>`<p>${t}</p>`).join('')+'<p class="hint">Met weinig nachten zegt dit weinig. Vergelijk pas na meerdere weken.</p>':'<p class="hint">Zodra een reden bij minstens twee nachten staat, zie je hier hoe je slaap en HRV dan uitpakken tegenover andere nachten.</p>'}${R.length?'<h4>Recente notities</h4>'+R.map(([k,c])=>`<div class="it"><div><b>${fmt(new Date(k+'T12:00'))}</b><small>${c.sl>0?'slaap '+c.sl+' · ':''}${esc(rcWhy(k))}</small></div></div>`).join(''):''}</section>`}
 const setRc=(k,f,x)=>{const o=S.rcv[k]=S.rcv[k]||{};if(x==='')delete o[f];else o[f]=+x;save();render()};
 function bas(f,k){const d=new Date(k+'T12:00'),a=[];for(let i=1;i<=28;i++){const r=S.rcv[iso(add(d,-i))];if(r&&r[f]>0)a.push(+r[f])}return a.length>=5?avg(a):null}
 function recLine(k){const c=S.rcv[k];if(!c)return'';const p=[];if(c.sl>0)p.push('slaap '+c.sl+'/100'+(c.sh>0?' ('+String(c.sh).replace('.',',')+' u)':''));
  if(c.hrv>0){const b=bas('hrv',k);p.push('HRV '+c.hrv+' ms'+(b?' ('+(c.hrv>=b?'+':'')+Math.round((c.hrv/b-1)*100)+'% t.o.v. je gemiddelde)':''))}
  if(c.rhr>0){const b=bas('rhr',k);p.push('rusthartslag '+c.rhr+(b?' ('+(c.rhr>=b?'+':'')+Math.round(c.rhr-b)+')':''))}
- return p.length?`<p class="hint">Herstel die ochtend: ${p.join(' · ')}</p>`:''}
+ return(p.length?`<p class="hint">Herstel die ochtend: ${p.join(' · ')}</p>`:'')+rcWhyP(k)}
 const inLine=r=>+r.ic>0&&+r.min>0?`<p class="hint">Inname onderweg: ${Math.round(r.ic/(r.min/60))} g koolhydraten per uur${+r.iv>0?' · '+Math.round(r.iv/(r.min/60))+' ml vocht per uur':''}</p>`:'';
 const rcf=(k,f,l,r,st)=>`<label>${l}<input type="number" step="${st||1}" value="${r[f]??''}" onchange="setRc('${k}','${f}',this.value)"></label>`;
 function recCard(k){const c=S.rcv[k]||{},has=c.sl>0||c.hrv>0||c.rhr>0,bh=bas('hrv',k),br=bas('rhr',k),low=(c.hrv>0&&bh&&c.hrv/bh<=.85)||(c.rhr>0&&br&&c.rhr-br>=5);
- return`<section class="card"><h3>Herstel van vanochtend</h3>${has?recLine(k)+(low?'<p class="warn">Je HRV of rusthartslag wijkt af van je gemiddelde. Houd dat in gedachten bij een zware training en luister naar je lichaam.</p>':''):'<p class="hint">Vul in vanuit Garmin Connect. Dat kost ongeveer tien seconden.</p>'}<details ${(!has||ro2)?'open':''} ontoggle="ro2=this.open"><summary>Waarden invullen</summary><div class="g">${rcf(k,'sl','Slaapscore (0–100)',c)}${rcf(k,'sh','Slaapduur (uren)',c,'0.1')}${rcf(k,'hrv','HRV (ms)',c)}${rcf(k,'rhr','Rusthartslag (bpm)',c)}</div></details></section>`}
+ return`<section class="card"><h3>Herstel van vanochtend</h3>${has?recLine(k)+(low?'<p class="warn">Je HRV of rusthartslag wijkt af van je gemiddelde. Houd dat in gedachten bij een zware training en luister naar je lichaam.</p>':''):'<p class="hint">Vul in vanuit Garmin Connect. Dat kost ongeveer tien seconden.</p>'+rcWhyP(k)}<details ${(!has||ro2)?'open':''} ontoggle="ro2=this.open"><summary>Waarden invullen</summary><div class="g">${rcf(k,'sl','Slaapscore (0–100)',c)}${rcf(k,'sh','Slaapduur (uren)',c,'0.1')}${rcf(k,'hrv','HRV (ms)',c)}${rcf(k,'rhr','Rusthartslag (bpm)',c)}</div><p class="hint">Waarom was je slaap of herstel anders? (optioneel)</p><div class="chips">${Object.entries(TG).map(([t,l])=>`<button class="chip ${(c.tags||[]).includes(t)?'on':''}" aria-pressed="${(c.tags||[]).includes(t)}" onclick="tg('${k}','${t}')">${l}</button>`).join('')}</div><label>Eigen toelichting<input value="${esc(c.note||'')}" placeholder="bv. kindje had koorts, late avondtraining" onchange="setNote('${k}',this.value)"></label></details></section>`}
 function rcCard(I){const o=[],hv=Object.values(S.rcv).map(x=>+x.hrv).filter(Boolean),hav=hv.length>=5?avg(hv):null;
  const g=a=>{const f=a.filter(x=>x.r.rpe).map(x=>+x.r.rpe),q=a.filter(x=>+x.r.hr).map(x=>+x.r.hr);return fp(avg(a.map(x=>x.pace)))+'/km'+(q.length?', hartslag '+Math.round(avg(q)):'')+(f.length?', RPE '+avg(f).toFixed(1)+'/10':'')};
  Object.keys(T).forEach(t=>{const A=I.filter(x=>x.t===t),H=A.filter(x=>(S.rcv[x.k]||{}).hrv>0),Z=A.filter(x=>(S.rcv[x.k]||{}).sl>0);
@@ -200,7 +213,7 @@ function rapport(off){const ws=add(mon(new Date()),7*off),we=add(ws,6),o=[],days
  days.forEach(d=>{const k=iso(d),L=S.log[k]||[];if(!L.length)return;any=1;const t=sum(L),g=target(k);o.push('- '+fmt(d)+': '+Math.round(t.kcal)+' / '+Math.round(g.kcal)+' kcal, koolhydraten '+Math.round(t.c)+' / '+Math.round(g.c)+' g, eiwit '+Math.round(t.p)+' / '+Math.round(g.p)+' g')});
  if(!any)o.push('- niets gelogd');
  o.push('','HERSTEL (ochtend)');let rc=0;
- days.forEach(d=>{const k=iso(d),c=S.rcv[k];if(!c)return;rc=1;const b=bas('hrv',k);o.push('- '+fmt(d)+': '+(c.sl?'slaap '+c.sl+'/100':'')+(c.sh?' ('+c.sh+' u)':'')+(c.hrv?', HRV '+c.hrv+(b?' ('+(c.hrv>=b?'+':'')+Math.round((c.hrv/b-1)*100)+'% t.o.v. gemiddelde)':''):'')+(c.rhr?', rusthartslag '+c.rhr:''))});
+ days.forEach(d=>{const k=iso(d),c=S.rcv[k];if(!c)return;rc=1;const b=bas('hrv',k);o.push('- '+fmt(d)+': '+(c.sl?'slaap '+c.sl+'/100':'')+(c.sh?' ('+c.sh+' u)':'')+(c.hrv?', HRV '+c.hrv+(b?' ('+(c.hrv>=b?'+':'')+Math.round((c.hrv/b-1)*100)+'% t.o.v. gemiddelde)':''):'')+(c.rhr?', rusthartslag '+c.rhr:'')+(rcWhy(k)?'; mogelijke oorzaken: '+rcWhy(k):''))});
  if(!rc)o.push('- niet ingevuld');
  const miss=[];days.forEach(d=>{const r=S.run[iso(d)];if(r&&+r.km>0){if(!r.rpe)miss.push('RPE '+fmt(d));if(+r.min>=75&&!(+r.ic>0))miss.push('inname onderweg '+fmt(d))}});
  if(miss.length)o.push('','ONTBREEKT',miss.join(', '));
@@ -293,7 +306,7 @@ function ins(){const s=S.set;
   return{k,r,t:target(k).t,pace:r.min/r.km,pre,post,np:V.length>0,nq:N.length>0,pc:pre.c/s.kg,qc:post.c/s.kg,gap:mm.length?Math.min(...mm):null}});
  let h=rpCard()+loadCard()+weekOv();
  if(!I.length)return h+'<section class="card"><p class="hint">Nog geen runs. Importeer je .fit-bestanden bij Vandaag, meerdere tegelijk kan. Log je eten als voor of na de run om verbanden te zien. Algemene richtlijnen, geen medisch advies.</p></section>';
- h+=I.slice(0,10).map(runCard).join('')+effCard(I)+rcCard(I);
+ h+=I.slice(0,10).map(runCard).join('')+effCard(I)+rcCard(I)+tagCard();
  let c='';Object.keys(T).forEach(t=>{const A=I.filter(x=>x.t===t&&x.np),hi=A.filter(x=>x.pc>=1),lo=A.filter(x=>x.pc<1);
   if(hi.length>=2&&lo.length>=2){const g=a=>{const f=a.filter(x=>x.r.rpe).map(x=>+x.r.rpe),q=a.filter(x=>x.r.hr).map(x=>+x.r.hr);return fp(avg(a.map(x=>x.pace)))+'/km'+(q.length?', hartslag '+Math.round(avg(q)):'')+(f.length?', RPE '+avg(f).toFixed(1)+'/10':'')};
    c+='<p>'+TN[t]+': met 1 g/kg koolhydraten of meer vooraf ('+hi.length+'×): '+g(hi)+'. Met minder ('+lo.length+'×): '+g(lo)+'.</p>'}});
