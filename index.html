@@ -57,7 +57,7 @@ const seed=[
 {id:'r6',n:'Omelet met groenten',kcal:380,p:26,c:10,f:26,i:['3 eieren','100 g champignons','1 paprika']}];
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 S.set=Object.assign({kg:70,base:2400,pers:2,prot:1.6,carb:{rust:4,rustig:5,interval:7,lang:7},extra:{rust:0,rustig:500,interval:900,lang:1000}},S.set||{});
-S.rec=S.rec||seed;['carb','extra'].forEach(q=>{S.set[q]=Object.assign({kracht:q==='carb'?4:400,drempel:q==='carb'?6:800},S.set[q])});S.sched=S.sched||['rust','lang','rustig','interval','kracht','drempel','rustig'];['menu','plan','log','run','chk','foods','rcv','race','ref'].forEach(k=>S[k]=S[k]||{});
+S.rec=S.rec||seed;['carb','extra'].forEach(q=>{S.set[q]=Object.assign({kracht:q==='carb'?4:400,drempel:q==='carb'?6:800},S.set[q])});S.sched=S.sched||['rust','lang','rustig','interval','kracht','drempel','rustig'];['menu','plan','log','run','chk','foods','rcv','race','ref','eat','sets'].forEach(k=>S[k]=S[k]||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(!S.seed2){S.seed2=1;if(!S.rcv['2026-12-15'])S.rcv['2026-12-15']={sl:85,sh:7.8,hrv:131,rhr:39};save()}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -120,7 +120,7 @@ function syncIn(k){const a=(S.log[k]||[]).filter(x=>x.when==='tijdens'),r=S.run[
 const lg=(k,w,q)=>(S.log[k]||[]).map((x,i)=>[x,i]).filter(([x])=>(x.when||'gewoon')===w&&(w!=='gewoon'||q===undefined||(x.slot||'')===q));
 const itH=(k,a,w)=>a.map(([x,i])=>`<div class="it"><div><b>${esc(x.n)}</b><small>${Math.round(x.kcal)} kcal · ${Math.round(x.c)} g koolh.${+x.p?' · '+Math.round(x.p)+' g eiwit':''}${+x.ml?' · '+Math.round(x.ml)+' ml':''}${x.mins?' · '+(w==='voor'?x.mins+' min ervoor':w==='na'?x.mins+' min erna':'na '+x.mins+' min'):''}</small></div><button class="x" onclick="del('${k}',${i})" aria-label="Verwijder ${esc(x.n)}">✕</button></div>`).join('');
 function gH(k,title,w,q){const a=lg(k,w,q),t=sum(a.map(([x])=>x));
- return`<div class="gh"><h4>${title}${a.length?' · '+Math.round(t.kcal)+' kcal':''}</h4><button class="chip" onclick="openS('${w}','${q||''}')">+ Toevoegen</button></div>`+(a.length?itH(k,a,w):'<p class="hint">Nog niets.</p>')}
+ return`<div class="gh"><h4>${title}${a.length?' · '+Math.round(t.kcal)+' kcal':''}</h4><button class="chip" onclick="openS('${w}','${q||''}')">+ Toevoegen</button></div>`+(w!=='gewoon'?setBtn(k,w):'')+qk(k,w,q)+(a.length?itH(k,a,w):'<p class="hint">Nog niets.</p>')}
 function phs(k){const L=S.log[k]||[],o={};['voor','tijdens','na'].forEach(w=>{const a=L.filter(x=>x.when===w),mm=a.map(x=>+x.mins).filter(Boolean);o[w]={a,n:a.length,t:sum(a),ml:Math.round(a.reduce((u,x)=>u+(+x.ml||0),0)),min:mm.length?Math.min(...mm):null,max:mm.length?Math.max(...mm):null}});return o}
 function phCard(k,w,P,dur,hard){const o=P[w],t=o.t,kg=S.set.kg,cg=t.c/kg,st=[],tl={voor:'Voor de run',tijdens:'Tijdens de run',na:'Na de run'}[w];
  const tot=o.n?`<p class="sum">${Math.round(t.kcal)} kcal · ${Math.round(t.c)} g koolhydraten (${f1(cg)} g/kg) · ${Math.round(t.p)} g eiwit · ${Math.round(t.f)} g vet${o.ml?' · '+o.ml+' ml vocht':''}</p>`:'';
@@ -139,7 +139,7 @@ function phCard(k,w,P,dur,hard){const o=P[w],t=o.t,kg=S.set.kg,cg=t.c/kg,st=[],t
   if(!o.n)st.push([hard?'Nog niets ingevuld. Na een zware of lange run noemen richtlijnen ongeveer 1–1,2 g/kg koolhydraten en 20–30 g eiwit binnen een paar uur.':'Nog niets ingevuld.','hint']);
   else{st.push(cg<1?['Koolhydraten onder 1 g/kg ('+f1(cg)+' g/kg).',hard?'warn':'hint']:['Koolhydraten op of boven 1 g/kg.','ok']);st.push(t.p<20?['Eiwit onder 20 g ('+Math.round(t.p)+' g).',hard?'warn':'hint']:['Eiwit van 20 g of meer.','ok']);
    if(o.min!=null)st.push([o.min>120?'Eerste inname pas '+o.min+' min na de finish. Veel richtlijnen noemen binnen 1–2 uur.':'Eerste inname '+o.min+' min na de finish.',o.min>120&&hard?'warn':'hint'])}}
- return`<section class="card"><div class="gh" style="margin-top:0"><h3 style="margin:0">${tl}</h3><button class="chip" onclick="openS('${w}','')">+ Toevoegen</button></div>${tot}${itH(k,o.a.map(x=>[x,(S.log[k]||[]).indexOf(x)]),w)}${st.map(([a,c])=>`<p class="${c}">${a}</p>`).join('')}</section>`}
+ return`<section class="card"><div class="gh" style="margin-top:0"><h3 style="margin:0">${tl}</h3><button class="chip" onclick="openS('${w}','')">+ Toevoegen</button></div>${setBtn(k,w)}${qk(k,w)}${tot}${itH(k,o.a.map(x=>[x,(S.log[k]||[]).indexOf(x)]),w)}${st.map(([a,c])=>`<p class="${c}">${a}</p>`).join('')}</section>`}
 function patt(){const kg=S.set.kg,Q=Object.entries(S.run).filter(([q,z])=>+z.km>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,8);if(!Q.length)return'';
  const cnt=w=>Q.filter(([q])=>phs(q)[w].n).length;
  const rows=Q.map(([q,z])=>{const P=phs(q),d=+z.min||0;return`<tr><th scope="row">${fmt(new Date(q+'T12:00'))}</th><td>${P.voor.n?f1(P.voor.t.c/kg)+' g/kg'+(P.voor.max?' · '+P.voor.max+' min':''):'–'}</td><td>${P.tijdens.n&&d?Math.round(P.tijdens.t.c/(d/60))+' g/u'+(P.tijdens.ml?' · '+Math.round(P.tijdens.ml/(d/60))+' ml/u':''):'–'}</td><td>${P.na.n?f1(P.na.t.c/kg)+' g/kg · '+Math.round(P.na.t.p)+' g eiwit':'–'}</td><td>${z.rpe||'–'}</td></tr>`}).join('');
@@ -151,17 +151,52 @@ function rond(){const k=iso(day),r=S.run[k]||{},g=target(k),has=+r.km>0,dur=+r.m
  h+=phCard(k,'voor',P,dur,hard)+phCard(k,'tijdens',P,dur,hard)+phCard(k,'na',P,dur,hard)+patt();
  h+=`<details class="card"><summary>Richtlijnen voor eten en drinken rond een run</summary><ul class="ul"><li><b>Voor:</b> ongeveer 1–4 g/kg koolhydraten in de 1–4 uur ervoor, vooral bij zware of lange runs. Kies vertrouwde producten met weinig vet en vezels. Vlak voor de start kan een kleine snack van 20–30 g.</li><li><b>Tijdens:</b> korter dan 45 minuten is niets nodig. Bij 45–75 minuten zijn kleine hoeveelheden optioneel. Bij 75–150 minuten ongeveer 30–60 g per uur en daarboven 60–90 g per uur, met glucose en fructose. Oefen dit in je training.</li><li><b>Vocht:</b> drink naar dorst. Weeg je voor en na een lange run: per kilo verlies drink je in de uren erna ongeveer 1,25–1,5 liter.</li><li><b>Na:</b> ongeveer 1–1,2 g/kg koolhydraten en 20–30 g eiwit binnen een paar uur, sneller als je dezelfde dag opnieuw traint.</li></ul><p class="hint">Algemene richtlijnen voor gezonde volwassenen, geen persoonlijk advies. Het gewicht uit Meer (${S.set.kg} kg) bepaalt de berekening.</p></details>`;
  return h}
+let SM=null,LQ='',LA='';
+const PR='Je bent een voorzichtige coach voor hardlopen en sportvoeding. Antwoord in het Nederlands, kort en concreet, met hoeveelheden (gram, ml) en tijdstippen waar dat kan, afgestemd op mijn gegevens. Zeg wat je niet weet of wat afhangt van mijn ervaring. Geen medisch advies: bij gezondheidsklachten verwijs je naar een arts of sportdiëtist. Maximaal ongeveer 250 woorden.\n\nMijn gegevens:\n';
+const QX=['Ik ga morgen om 9u lopen. Wat kan ik best eten en hoeveel?','Wat eet ik best na een intervaltraining?','Hoe pas ik mijn voeding aan in de week voor mijn wedstrijd?'];
+function ctx(){const kg=S.set.kg,o=['Gewicht '+kg+' kg. Standaard weekschema (ma tot zo): '+S.sched.map(t=>TN[t]).join(', ')+'.'],tk=iso(new Date()),g=target(tk);
+ o.push('Vandaag ('+fmt(new Date())+'): '+TN[g.t]+', doel '+Math.round(g.kcal)+' kcal en '+Math.round(g.c)+' g koolhydraten.');
+ if(S.race.d&&S.race.date)o.push('Wedstrijd: '+((DS.find(x=>Math.abs(x[0]-S.race.d)<.01)||[0,S.race.d+' km'])[1])+' op '+S.race.date+(S.race.goal?', doeltijd '+S.race.goal:'')+'.');
+ const R=Object.entries(S.run).filter(([k,r])=>+r.km>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
+ if(R.length){o.push('Recente runs:');R.forEach(([k,r])=>{const P=phs(k);o.push('- '+fmt(new Date(k+'T12:00'))+': '+TN[target(k).t]+', '+r.km+' km in '+r.min+' min'+(r.hr?', hartslag '+r.hr:'')+(r.rpe?', RPE '+r.rpe+'/10':'')+'; voor de run '+(P.voor.n?Math.round(P.voor.t.c)+' g koolhydraten':'niet ingevuld')+', tijdens '+(P.tijdens.n?Math.round(P.tijdens.t.c)+' g':'niet ingevuld')+', na '+(P.na.n?Math.round(P.na.t.c)+' g koolhydraten en '+Math.round(P.na.t.p)+' g eiwit':'niet ingevuld'))})}
+ const RC=Object.entries(S.rcv).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,3);
+ if(RC.length){o.push('Recent herstel:');RC.forEach(([k,c])=>o.push('- '+fmt(new Date(k+'T12:00'))+': '+(c.sl?'slaap '+c.sl+'/100 ':'')+(c.hrv?'HRV '+c.hrv+' ':'')+(c.rhr?'rusthartslag '+c.rhr+' ':'')+(rcWhy(k)?'('+rcWhy(k)+')':'')))}
+ return o.join('\n')}
+const setPl=(f,x)=>{(S.pl=S.pl||{})[f]=x;save();render()};
+function planCard(){const P=S.pl||{},d=P.date||iso(add(new Date(),1)),tm=P.time||'09:00',typ=P.type||sched(d),df={rust:0,rustig:50,lang:105,interval:65,drempel:60,kracht:45}[typ],dur=+P.min||df,kg=S.set.kg;
+ const tAt=mb=>{const m=(+tm.slice(0,2))*60+(+tm.slice(3,5))-mb,x=((m%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+ const rr=(a,b)=>Math.round(kg*a)+'–'+Math.round(kg*b)+' g',hard=['interval','drempel','lang'].includes(typ)||dur>=75,long=dur>=90;
+ let o='';
+ if(typ==='rust'||!dur)o='<p>Op een rustdag is er geen run. Eet zoals normaal en volg je dagdoel bij Vandaag.</p>';
+ else{const pre=!hard&&dur<60?[.5,1]:!long?[1,2]:[2,3],mb=!hard&&dur<60?90:!long?150:180,mid=Math.round(kg*(pre[0]+pre[1])/2),rate=dur<45?null:dur<75?[0,30]:dur<150?[30,60]:[60,90];
+  const it=[];
+  if(hard||long)it.push(['Avond ervoor','Een ruime, vertrouwde koolhydraatrijke maaltijd, zoals pasta of rijst, met weinig vet en vezels. Niets nieuws.']);
+  it.push([tAt(mb)+' · Eten vooraf','Ongeveer '+rr(pre[0],pre[1])+' koolhydraten, bijvoorbeeld '+ex(mid)+'. Weinig vet, vezels en eiwit. Kun je niet zo vroeg eten? Neem dan 1 tot 1,5 uur ervoor iets lichts van ongeveer '+rr(.5,1)+' koolhydraten, zoals een of twee sneden brood met jam of een banaan.']);
+  it.push([tAt(mb)+' tot '+tAt(30)+' · Vocht','Drink rustig ongeveer '+Math.round(kg*5)+'–'+Math.round(kg*7)+' ml en kijk of je urine lichtgeel is.']);
+  if(hard||long)it.push([tAt(20)+' · Kleine snack','Optioneel 20–30 g snelle koolhydraten, bijvoorbeeld een gel of een banaan.']);
+  it.push([tm+' · Tijdens de run',rate?(rate[1]?'Ongeveer '+Math.round(rate[0]*dur/60)+'–'+Math.round(rate[1]*dur/60)+' g koolhydraten in totaal ('+rate[0]+'–'+rate[1]+' g per uur), in kleine porties. ':'Optioneel, kleine hoeveelheden.')+(dur>=60?'Drink naar dorst, ongeveer 400–800 ml per uur afhankelijk van warmte en zweetverlies.':''):'Onderweg eten is niet nodig. Water naar dorst volstaat.']);
+  it.push([tAt(-(dur+30))+' · Na de run','Binnen ongeveer een uur '+rr(1,1.2)+' koolhydraten en '+Math.max(20,Math.round(kg*.25))+'–'+Math.max(30,Math.round(kg*.3))+' g eiwit, bijvoorbeeld een maaltijd met rijst of aardappelen en kip, vis of eieren. Eventueel eerst een eiwitdrank of kwark met banaan.']);
+  o=it.map(([a,b])=>`<h4>${a}</h4><p>${b}</p>`).join('')+'<p class="hint">Algemene richtlijnen voor gezonde volwassenen, geen persoonlijk advies. Test producten en tijdstippen eerst in een training. Het gewicht uit Meer ('+kg+' kg) bepaalt de hoeveelheden.</p>'}
+ return`<section class="card"><h3>Plan mijn run</h3><div class="g"><label>Dag<input type="date" value="${d}" onchange="setPl('date',this.value)"></label><label>Starttijd<input type="time" value="${tm}" onchange="setPl('time',this.value)"></label><label>Training<select onchange="setPl('type',this.value)">${Object.entries(TN).map(([q,l])=>`<option value="${q}" ${q===typ?'selected':''}>${l}</option>`).join('')}</select></label><label>Duur (min)<input type="number" value="${P.min||''}" placeholder="${df}" onchange="setPl('min',this.value)"></label></div>${o}</section>`}
+function vraag(){return planCard()+`<section class="card"><h3>Stel een vraag</h3><div class="chips">${QX.map((x,i)=>`<button class="chip" onclick="qx(${i})">${esc(x.slice(0,32))}…</button>`).join('')}</div><label>Je vraag<textarea id="qq" placeholder="bv. Ik ga morgen om 9u lopen. Wat kan ik best eten en hoeveel?">${esc(LQ)}</textarea></label><div class="row" style="flex-wrap:wrap"><button class="p big" id="askBtn" onclick="ask()" ${SM?'':'hidden'}>Vraag Claude</button><button class="big" onclick="copyQ()">Kopieer als vraag</button></div><p class="hint">${SM?'Claude antwoordt op basis van je gegevens in deze app. De eerste keer vraagt claude.ai om toestemming.':'Een direct antwoord werkt alleen in de versie op claude.ai. Elders kopieer je de vraag met je gegevens en plak je die in een gesprek met Claude.'}</p><div id="qa" aria-live="polite" style="white-space:pre-wrap">${esc(LA)}</div></section>`}
+const qx=i=>{document.getElementById('qq').value=QX[i]};
+function copyQ(){const q=v('qq').trim();if(!q){toast('Typ eerst je vraag');return}LQ=q;const t=PR+ctx()+'\n\nVraag: '+q;try{navigator.clipboard.writeText(t).then(()=>toast('Vraag en gegevens gekopieerd. Plak ze in een gesprek met Claude.'),()=>toast('Kopiëren lukte niet'))}catch(e){toast('Kopiëren lukte niet')}}
+async function ask(){const q=v('qq').trim();if(!q||!SM)return;LQ=q;LA='Even denken…';const el=document.getElementById('qa');el.textContent=LA;
+ try{const r=await SM(PR+ctx()+'\n\nVraag: '+q,{onText:({text})=>{LA=text;el.textContent=text},cache:false});LA=r.text;el.textContent=LA}
+ catch(e){LA=e&&e.code==='not_granted'?'Geen toestemming gegeven. Gebruik Kopieer als vraag.':e&&e.code==='rate_limited'?'Even te veel vragen. Probeer het zo opnieuw.':'Er ging iets mis. Probeer het opnieuw of gebruik Kopieer als vraag.';el.textContent=LA}}
 function vandaag(){
 const k=iso(day),g=target(k),L=S.log[k]||[],tot=sum(L),r=S.run[k]||{},m=S.menu[k]||{},ws=mon(day),has=+r.km>0;
  let h=`<div class="strip"><button class="x" onclick="mv(-7)" aria-label="Vorige week">‹</button>${[0,1,2,3,4,5,6].map(i=>{const d=add(ws,i),q=iso(d);return`<button class="dy ${q===k?'on':''}" aria-pressed="${q===k}" aria-label="${fmt(d)}${(S.log[q]||[]).length?', eten gelogd':''}" onclick="setDay('${q}')"><small>${['ma','di','wo','do','vr','za','zo'][i]}</small><b>${d.getDate()}</b><i class="dot ${(S.log[q]||[]).length?'on':''}"></i></button>`}).join('')}<button class="x" onclick="mv(7)" aria-label="Volgende week">›</button></div>`;
- h+=`<section class="card hero"><div class="rw">${ring(tot.kcal,g.kcal)}<div class="rc"><b>${Math.round(tot.kcal)}</b><small>van ${Math.round(g.kcal)} kcal</small></div></div><div>${pill('Koolhydraten',tot.c,g.c,'var(--c1)')}${pill('Eiwit',tot.p,g.p,'var(--c2)')}${pill('Vet',tot.f,g.f,'var(--c3)')}</div></section>`;
+ const hero=`<section class="card hero"><div class="rw">${ring(tot.kcal,g.kcal)}<div class="rc"><b>${Math.round(tot.kcal)}</b><small>van ${Math.round(g.kcal)} kcal</small></div></div><div>${pill('Koolhydraten',tot.c,g.c,'var(--c1)')}${pill('Eiwit',tot.p,g.p,'var(--c2)')}${pill('Vet',tot.f,g.f,'var(--c3)')}</div><p class="hint">Alleen wat je hebt bijgehouden. Zonder volledige log is dit geen dagtotaal.</p></section>`;
  const rpe=[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip ${+r.rpe===n?'on':''}" aria-pressed="${+r.rpe===n}" onclick="setRun('${k}','rpe',${n})">${n}</button>`).join(''),legs=[[1,'Zwaar'],[2,'Normaal'],[3,'Fris']].map(([n,l])=>`<button class="chip ${+r.legs===n?'on':''}" aria-pressed="${+r.legs===n}" onclick="setRun('${k}','legs',${n})">${l}</button>`).join('');
  h+=recCard(k);
  h+=`<section class="card"><h3>Training</h3>${chipsT(k,g.t)}<p class="sum">${has?r.km+' km · '+r.min+' min · '+fp(r.min/r.km)+'/km'+(r.hr?' · hartslag '+r.hr:'')+(r.kcal?' · '+r.kcal+' kcal':'')+(r.rpe?' · RPE '+r.rpe+'/10':''):'Nog geen run ingevuld'}</p>
 <label class="btn">Garmin .fit importeren (meerdere tegelijk kan)<input type="file" multiple class="vh" onchange="imp(this)"></label>
 <details ${(!has||ro)?'open':''} ontoggle="ro=this.open"><summary>Run zelf invullen</summary><div class="g">${rf(k,'km','Afstand (km)',r)}${rf(k,'min','Duur (min)',r)}${rf(k,'hr','Gem. hartslag',r)}${rf(k,'kcal','Verbrand (kcal)',r)}</div></details>${has?`<p class="hint">Hoe zwaar voelde de run? (1 = heel licht, 10 = maximaal)</p><div class="chips">${rpe}</div><p class="hint">Hoe voelden je benen?</p><div class="chips">${legs}</div><p class="hint">Onderweg gegeten en gedronken (laat leeg als je niets nam)</p><div class="g">${rf(k,'ic','Koolhydraten (g)',r)}${rf(k,'iv','Vocht (ml)',r)}</div>${+r.ic>0&&+r.min>0?`<p class="hint">${Math.round(r.ic/(r.min/60))} g koolhydraten per uur${+r.iv>0?' · '+Math.round(r.iv/(r.min/60))+' ml vocht per uur':''}</p>`:''}`:''}</section>`;
- h+=`<section class="card"><h3>Maaltijden</h3>${MEALS.map(q=>gH(k,ML[q],'gewoon',q)).join('')}${lg(k,'gewoon','').length?gH(k,'Overig','gewoon',''):''}</section>`;
  h+=`<section class="card"><h3>Eten en drinken rond de run</h3>${gH(k,'Voor de run','voor')}${gH(k,'Tijdens de run','tijdens')}${gH(k,'Na de run','na')}<button class="btn" onclick="go('rond')">Uitgebreid overzicht bekijken</button></section>`;
+ const E=S.eat[k]||{},mlog=lg(k,'gewoon').length;
+ h+=`<section class="card"><h3>Eten vandaag</h3><p class="hint">Hoe at je vandaag? Eén tik is genoeg. Hou alleen bij wat je wilt.</p><div class="chips">${EC.map(([q,l])=>`<button class="chip ${E.s===q?'on':''}" aria-pressed="${E.s===q}" onclick="setEat('${k}','${q}')">${l}</button>`).join('')}</div><label>Korte opmerking (optioneel)<input value="${esc(E.note||'')}" placeholder="bv. lunch overgeslagen, late avondmaaltijd" onchange="setEatN('${k}',this.value)"></label><details ${(mlog||mo)?'open':''} ontoggle="mo=this.open"><summary>Maaltijden bijhouden (optioneel)</summary>${MEALS.map(q=>gH(k,ML[q],'gewoon',q)).join('')}${lg(k,'gewoon','').length?gH(k,'Overig','gewoon',''):''}</details></section>`;
+ if(L.length)h+=hero;
  return h}
 
 let RF=[];
@@ -209,9 +244,9 @@ function rapport(off){const ws=add(mon(new Date()),7*off),we=add(ws,6),o=[],days
   o.push('  Eten voor: '+(V.length?V.map(x=>x.n+' ('+Math.round(x.c)+' g koolh.'+(x.mins?', '+x.mins+' min ervoor':'')+')').join(', '):'niet ingevuld')+'; na: '+(N.length?N.map(x=>x.n+' ('+Math.round(x.c)+' g koolh., '+Math.round(x.p)+' g eiwit'+(x.mins?', '+x.mins+' min erna':'')+')').join(', '):'niet ingevuld'))});
  const wkm=st=>{let t=0;for(let i=0;i<7;i++){const r=S.run[iso(add(st,i))];if(r&&+r.km>0)t+=+r.km}return t},pv=[1,2,3,4].map(i=>wkm(add(ws,-7*i))).filter(x=>x>0);
  o.push('','BELASTING','Deze week '+n1(km)+' km in '+nr+' run'+(nr===1?'':'s')+(pv.length?'; gemiddelde van de 4 weken ervoor '+n1(avg(pv))+' km':''));
- o.push('','ETEN PER DAG (gegeten / doel)');let any=0;
- days.forEach(d=>{const k=iso(d),L=S.log[k]||[];if(!L.length)return;any=1;const t=sum(L),g=target(k);o.push('- '+fmt(d)+': '+Math.round(t.kcal)+' / '+Math.round(g.kcal)+' kcal, koolhydraten '+Math.round(t.c)+' / '+Math.round(g.c)+' g, eiwit '+Math.round(t.p)+' / '+Math.round(g.p)+' g')});
- if(!any)o.push('- niets gelogd');
+ o.push('','ETEN (korte check per dag; rond de run gedetailleerd hierboven)');let any=0;
+ days.forEach(d=>{const k=iso(d),L=S.log[k]||[],e=eatTxt(k);if(!L.length&&!e)return;any=1;const t=sum(L);o.push('- '+fmt(d)+': '+(e||'geen check')+(L.length?' (gelogd '+Math.round(t.kcal)+' kcal, '+Math.round(t.c)+' g koolhydraten, '+Math.round(t.p)+' g eiwit; niet per se het hele dagtotaal)':''))});
+ if(!any)o.push('- niets ingevuld');
  o.push('','HERSTEL (ochtend)');let rc=0;
  days.forEach(d=>{const k=iso(d),c=S.rcv[k];if(!c)return;rc=1;const b=bas('hrv',k);o.push('- '+fmt(d)+': '+(c.sl?'slaap '+c.sl+'/100':'')+(c.sh?' ('+c.sh+' u)':'')+(c.hrv?', HRV '+c.hrv+(b?' ('+(c.hrv>=b?'+':'')+Math.round((c.hrv/b-1)*100)+'% t.o.v. gemiddelde)':''):'')+(c.rhr?', rusthartslag '+c.rhr:'')+(rcWhy(k)?'; mogelijke oorzaken: '+rcWhy(k):''))});
  if(!rc)o.push('- niet ingevuld');
@@ -232,7 +267,7 @@ function nutCard(dur){const kg=S.set.kg,m=dur/60,c=m<60?0:m<90?1:m<150?2:3,rr=(a
  ['Laatste uur','Optioneel 20–30 g snelle koolhydraten, bijvoorbeeld een gel of een banaan, 15 tot 30 minuten voor de start.'],
  ['Cafeïne (optioneel)','Als je het kent en verdraagt: ongeveer '+Math.round(kg*3)+'–'+Math.round(kg*6)+' mg, circa een uur ervoor. Een kop koffie bevat grofweg 80–100 mg. Test dit eerst in een training.'],
  ['Tijdens',dur_+' Drink naar dorst en weer. Duurt het langer dan een uur of is het warm, dan helpt sportdrank met zout.'],
- ['Na de finish','Binnen 1 tot 2 uur ongeveer '+rr(1,1.2)+' koolhydraten en '+Math.round(kg*.25)+'–'+Math.round(kg*.3)+' g eiwit.']];
+ ['Na de finish','Binnen 1 tot 2 uur ongeveer '+rr(1,1.2)+' koolhydraten en '+Math.max(20,Math.round(kg*.25))+'–'+Math.max(30,Math.round(kg*.3))+' g eiwit.']];
  return`<section class="card"><h3>Eten voor je wedstrijd</h3><p class="sum">Verwachte duur: ${fT(dur)}</p>${it.map(([a,b])=>`<h4>${a}</h4><p>${b}</p>`).join('')}<p class="hint">Oefen dit plan in je lange runs en in een training op wedstrijdtempo. Probeer niets nieuws op wedstrijddag. Het zijn algemene richtlijnen voor gezonde volwassenen en houden geen rekening met medische aandoeningen of een voorgeschiedenis van eetproblemen. Twijfel je, vraag een arts of sportdiëtist. De berekening gebruikt je gewicht van ${kg} kg uit Meer.</p></section>`}
 function wed(){const Q=S.race,F=S.ref,km1=+F.km,t1=pT(F.t),ok=km1>0&&t1>0,sel=DS.find(x=>Math.abs(x[0]-(+Q.d))<.01),dd=Q.date?Math.round((new Date(Q.date+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5):null;
  let h=`<section class="card"><h3>Mijn wedstrijd</h3><label>Afstand<select onchange="setRace('d',this.value)"><option value="">Kies afstand</option>${DS.map(x=>`<option value="${x[0]}" ${sel&&sel[0]===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label><div class="g"><label>Datum<input type="date" value="${Q.date||''}" onchange="setRace('date',this.value)"></label><label>Doeltijd (optioneel)<input value="${esc(Q.goal||'')}" placeholder="bv. 45:00 of 1:45:00" onchange="setRace('goal',this.value)"></label></div>${dd!==null?`<p class="sum">${dd>0?'Nog '+dd+' dag'+(dd===1?'':'en'):dd===0?'Vandaag is het wedstrijddag':'Deze wedstrijd is geweest'}</p>`:''}</section>`;
@@ -241,13 +276,49 @@ function wed(){const Q=S.race,F=S.ref,km1=+F.km,t1=pT(F.t),ok=km1>0&&t1>0,sel=DS
  h+='</section>';
  const dur=pT(Q.goal)||(ok&&sel?rg(t1,km1,sel[0]):0);
  return h+(!sel?'<section class="card"><p class="hint">Kies hierboven je wedstrijdafstand om een voedingsplan te zien.</p></section>':!dur?'<section class="card"><p class="hint">Vul een doeltijd of een referentieprestatie in om een voedingsplan te zien.</p></section>':nutCard(dur))}
-function weekOv(){const rows=[];let km=0,min=0,nr=0,ek=0,tk=0,nd=0;
- for(let i=6;i>=0;i--){const d=add(new Date(),-i),k=iso(d),g=target(k),L=S.log[k]||[],t=sum(L),r=S.run[k]||{};if(!L.length&&!(+r.km>0))continue;
-  if(+r.km>0){km+=+r.km;min+=+r.min||0;nr++}if(L.length){ek+=t.kcal;tk+=g.kcal;nd++}
-  rows.push(`<tr><th scope="row">${fmt(d)}</th><td>${TN[g.t]}</td><td>${+r.km>0?r.km+' km':'–'}</td><td>${L.length?Math.round(t.kcal)+' / '+Math.round(g.kcal):'–'}</td><td>${L.length?Math.round(t.c)+' / '+Math.round(g.c):'–'}</td></tr>`)}
+let QF=[],mo=0;
+const EC=[['goed','Genoeg en goed'],['weinig','Wat te weinig'],['skip','Maaltijd overgeslagen'],['zwaar','Zwaar of laat gegeten']];
+const setEat=(k,q)=>{const o=S.eat[k]=S.eat[k]||{};if(o.s===q)delete o.s;else o.s=q;save();render()};
+const setEatN=(k,x)=>{const o=S.eat[k]=S.eat[k]||{};x=x.trim();if(x)o.note=x;else delete o.note;save();render()};
+const eatTxt=k=>{const o=S.eat[k];if(!o)return'';return [(EC.find(e=>e[0]===o.s)||[0,''])[1],o.note].filter(Boolean).join(', ')};
+const eatPrev=k=>{const t=eatTxt(iso(add(new Date(k+'T12:00'),-1)));return t?`<p class="hint">Eten de dag ervoor: ${esc(t)}</p>`:''};
+function qk(k,w,q){const c={};Object.entries(S.log).forEach(([d,a])=>{if(d===k)return;(a||[]).forEach(x=>{if((x.when||'gewoon')!==w)return;if(w==='gewoon'&&(x.slot||'')!==(q||''))return;(c[x.n]=c[x.n]||{c:0,x}).c++;c[x.n].x=x})});
+ const here=(S.log[k]||[]).map(x=>x.n),a=Object.values(c).filter(o=>!here.includes(o.x.n)).sort((a,b)=>b.c-a.c).slice(0,3).map(o=>o.x);
+ if(!a.length)return'';const b=QF.length;a.forEach(x=>QF.push(x));
+ return`<div class="chips">${a.map((x,i)=>`<button class="chip" onclick="qadd('${k}',${b+i})">+ ${esc(x.n)}</button>`).join('')}</div>`}
+function qadd(k,i){const x=QF[i];if(!x)return;(S.log[k]=S.log[k]||[]).push(Object.assign({},x));syncIn(k);save();render()}
+function fabM(){const k=iso(day),r=S.run[k]||{},P=phs(k),t=target(k).t;if(+r.km>0)return P.na.n?'gewoon':(P.voor.n?'na':'voor');return t!=='rust'&&!P.voor.n?'voor':'gewoon'}
+function weekOv(){const rows=[];let km=0,min=0,nr=0,ne=0,ng=0;
+ for(let i=6;i>=0;i--){const d=add(new Date(),-i),k=iso(d),g=target(k),r=S.run[k]||{},E=S.eat[k],L=S.log[k]||[];if(!(+r.km>0)&&!E&&!L.length)continue;
+  if(+r.km>0){km+=+r.km;min+=+r.min||0;nr++}if(E&&E.s){ne++;if(E.s==='goed')ng++}
+  rows.push(`<tr><th scope="row">${fmt(d)}</th><td>${TN[g.t]}</td><td>${+r.km>0?r.km+' km':'–'}</td><td>${esc(eatTxt(k)||(L.length?'gelogd: '+Math.round(sum(L).kcal)+' kcal':'–'))}</td></tr>`)}
  if(!rows.length)return'';
- return`<section class="card"><h3>Laatste 7 dagen</h3><p class="sum">${nr?nr+' run'+(nr>1?'s':'')+' · '+Math.round(km*10)/10+' km · gemiddeld '+fp(min/km)+'/km':'Nog geen runs'}${nd?' · eten gemiddeld '+Math.round(ek/tk*100)+'% van je doel':''}</p><div class="tw"><table><thead><tr><th scope="col">Dag</th><th scope="col">Training</th><th scope="col">Run</th><th scope="col">kcal (gegeten / doel)</th><th scope="col">Koolh. g (gegeten / doel)</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`}
-function meer(){return`<section class="card"><h3>Standaard weekschema</h3><p class="hint">Bepaalt je doelen per dag. Bij Vandaag kun je per dag afwijken.</p>`+['ma','di','wo','do','vr','za','zo'].map((d,i)=>`<div class="srow"><span>${d}</span><select aria-label="Training op ${d}" onchange="setSched(${i},this.value);render()">${Object.entries(TN).map(([q,l])=>`<option value="${q}" ${S.sched[i]===q?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')+'</section>'+inst()+bkCard()}
+ return`<section class="card"><h3>Laatste 7 dagen</h3><p class="sum">${nr?nr+' run'+(nr>1?'s':'')+' · '+Math.round(km*10)/10+' km · gemiddeld '+fp(min/km)+'/km':'Nog geen runs'}${ne?' · eten goed op '+ng+' van '+ne+' dagen':''}</p><div class="tw"><table><thead><tr><th scope="col">Dag</th><th scope="col">Training</th><th scope="col">Run</th><th scope="col">Eten</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`}
+let msub='inst',so=0;
+const SW={voor:'Voor de run',tijdens:'Tijdens de run',na:'Na de run'},ST=['rustig','lang','interval','drempel','kracht'];
+const setSub=x=>{msub=x;fresh=1;render()};
+const setSetT=(t,w,x)=>{x=x.trim();const o=S.sets[t]=S.sets[t]||{};if(!x){delete o[w];save();render();return}const e=est(x),old=o[w]||{};o[w]={n:x.charAt(0).toUpperCase()+x.slice(1),kcal:Math.round(e.kcal),c:Math.round(e.c),p:Math.round(e.p),f:Math.round(e.f),ml:Math.round(e.ml)||undefined,mins:old.mins};save();render()};
+const setSetM=(t,w,x)=>{const o=(S.sets[t]||{})[w];if(!o)return;o.mins=+x||undefined;save();render()};
+function setsCard(){return`<details class="card" ${so?'open':''} ontoggle="so=this.open"><summary>Mijn vaste voor- en nasets</summary><p class="hint">Kies één keer wat je meestal eet en drinkt per soort training. Daarna log je het bij Vandaag met één tik. Typ met hoeveelheden, bv. 2 sneden brood met jam + 1 banaan.</p>${ST.map(t=>`<h4>${TN[t]}</h4>${['voor','tijdens','na'].map(w=>{const it=(S.sets[t]||{})[w]||{};return`<div class="g"><label>${SW[w]}<input value="${esc(it.n||'')}" placeholder="bv. 1 banaan + 2 sneden brood met jam" onchange="setSetT('${t}','${w}',this.value)"></label><label>${w==='voor'?'Minuten ervoor':w==='na'?'Minuten erna':'Na minuut'}<input type="number" value="${it.mins||''}" onchange="setSetM('${t}','${w}',this.value)"></label></div>${it.n?`<p class="hint">Geschat: ${it.kcal} kcal · ${it.c} g koolh. · ${it.p} g eiwit${it.ml?' · '+it.ml+' ml':''}</p>`:''}`}).join('')}`).join('')}</details>`}
+function setBtn(k,w){const t=target(k).t,it=(S.sets[t]||{})[w];if(!it||(S.log[k]||[]).some(x=>x.when===w&&x.n===it.n))return'';
+ return`<div class="chips"><button class="chip" onclick="addSet('${k}','${w}')">+ Mijn standaard: ${esc(it.n.length>34?it.n.slice(0,32)+'…':it.n)}</button></div>`}
+function addSet(k,w){const t=target(k).t,it=(S.sets[t]||{})[w];if(!it)return;(S.log[k]=S.log[k]||[]).push(Object.assign({},it,{when:w}));syncIn(k);save();render()}
+function sumCard(){const ws=mon(new Date()),days=[0,1,2,3,4,5,6].map(i=>add(ws,i)),kg=S.set.kg,o=[];
+ let km=0,nr=0;const hardR=[];days.forEach(d=>{const k=iso(d),r=S.run[k];if(r&&+r.km>0){km+=+r.km;nr++;if(hardT.includes(target(k).t)||+r.min>=75)hardR.push(k)}});
+ const wk=st=>{let t=0;for(let i=0;i<7;i++){const r=S.run[iso(add(st,i))];if(r&&+r.km>0)t+=+r.km}return t},pv=[1,2,3,4].map(i=>wk(add(ws,-7*i))).filter(x=>x>0);
+ if(nr){let t='Je liep '+f1(km)+' km in '+nr+' run'+(nr===1?'':'s');if(pv.length){const ch=Math.round((km/avg(pv)-1)*100);t+=' ('+(ch>=0?'+':'')+ch+'% ten opzichte van je gemiddelde van de 4 weken ervoor)'}o.push(t+'.')}
+ const hd=days.map(d=>iso(d)).filter(k=>S.rcv[k]&&S.rcv[k].hrv>0&&bas('hrv',k)),low=hd.filter(k=>S.rcv[k].hrv/bas('hrv',k)<=.9);
+ if(hd.length){let t='Je HRV lag op '+low.length+' van '+hd.length+' dag'+(hd.length===1?'':'en')+' minstens 10% onder je gemiddelde';const tags=[...new Set(low.flatMap(k=>S.rcv[k].tags||[]))].map(x=>TG[x]);if(low.length&&tags.length)t+=', met als genoteerde oorzaak: '+tags.join(', ').toLowerCase();o.push(t+'.')}
+ if(hardR.length){const pre=hardR.filter(k=>phs(k).voor.t.c/kg>=1).length,post=hardR.filter(k=>{const n=phs(k).na;return n.n&&n.t.c/kg>=1&&n.t.p>=20}).length;
+  o.push('Voor '+pre+' van je '+hardR.length+' zware run'+(hardR.length===1?'':'s')+' at je minstens 1 g/kg koolhydraten vooraf, en na '+post+' had je een herstelmaaltijd met voldoende koolhydraten en eiwit.')}
+ const ec=days.map(d=>S.eat[iso(d)]).filter(e=>e&&e.s),g=ec.filter(e=>e.s==='goed').length;
+ if(ec.length)o.push('Je at op '+g+' van '+ec.length+' gecheckte dag'+(ec.length===1?'':'en')+' goed.');
+ const a=[];if(pv.length&&km/avg(pv)>1.3)a.push('je volume steeg flink, bouw geleidelijk op');if(low.length>=2)a.push('je herstel lag meermaals onder je gemiddelde');if(hardR.some(k=>!phs(k).voor.n))a.push('bij een zware run is geen eten vooraf ingevuld');
+ if(a.length)o.push('Aandachtspunt: '+a.join('; ')+'.');
+ return`<section class="card"><h3>Deze week in het kort</h3>${o.length?`<ul class="ul">${o.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint">Nog te weinig gegevens deze week. Importeer een run of vul je herstel in.</p>'}<p class="hint">Automatisch berekend uit wat je invult. Met weinig gegevens zegt dit weinig.</p></section>`}
+function meer(){const c=[['inst','Instellingen'],['wed','Wedstrijd'],['vraag','Vraag']];
+ return`<div class="chips">${c.map(([q,l])=>`<button class="chip ${msub===q?'on':''}" aria-pressed="${msub===q}" onclick="setSub('${q}')">${l}</button>`).join('')}</div>`+(msub==='wed'?wed():msub==='vraag'?vraag():meerInst())}
+function meerInst(){return`<section class="card"><h3>Standaard weekschema</h3><p class="hint">Bepaalt je doelen per dag. Bij Vandaag kun je per dag afwijken.</p>`+['ma','di','wo','do','vr','za','zo'].map((d,i)=>`<div class="srow"><span>${d}</span><select aria-label="Training op ${d}" onchange="setSched(${i},this.value);render()">${Object.entries(TN).map(([q,l])=>`<option value="${q}" ${S.sched[i]===q?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')+'</section>'+setsCard()+inst()+bkCard()}
 const FT=[
 [/prote[iï]ne|eiwitshake|shake/,60,4,10,1],[/peperkoek|ontbijtkoek/,330,76,3.5,1,25],[/water/,0,0,0,0],
 [/gekookte? pasta|pasta gekookt/,158,31,5.8,.9],[/pasta|spaghetti|macaroni|penne|tagliatelle|fusilli/,360,72,13,1.5],
@@ -297,14 +368,14 @@ function runCard(x){const r=x.r,tips=[],reps=r.reps||[],lp=r.laps||[],mx=r.mx||0
  if(!x.nq)tips.push('Nog geen herstelmaaltijd ingevuld.');
  else if(x.post.p<20||x.qc<1)tips.push('Na een zware training noemen richtlijnen vaak ruwweg 20–30 g eiwit en ongeveer 1 g/kg koolhydraten binnen een paar uur.');
  const sm=o=>o.kcal?Math.round(o.kcal)+' kcal, '+Math.round(o.c)+' g koolh., '+Math.round(o.p)+' g eiwit':'niet ingevuld';
- return`<details class="card"><summary>${fmt(new Date(x.k+'T12:00'))} · ${TN[x.t]} · ${r.km} km</summary><p class="sum">${r.km} km in ${r.min} min (${fp(x.pace)}/km)${r.hr?' · hartslag '+r.hr:''}${r.rpe?' · RPE '+r.rpe+'/10':''}${r.legs?' · benen '+['','zwaar','normaal','fris'][r.legs]:''}${r.te?' · trainingseffect '+r.te+(r.ate?' / '+r.ate:''):''}</p>${recLine(x.k)}${inLine(r)}${a}<h4>Eten rond de run</h4><p class="hint">Voor: ${sm(x.pre)}${x.gap!=null?' ('+x.gap+' min ervoor)':''}<br>Na: ${sm(x.post)}</p>${tips.map(t=>`<p class="warn">${t}</p>`).join('')}</details>`}
+ return`<details class="card"><summary>${fmt(new Date(x.k+'T12:00'))} · ${TN[x.t]} · ${r.km} km</summary><p class="sum">${r.km} km in ${r.min} min (${fp(x.pace)}/km)${r.hr?' · hartslag '+r.hr:''}${r.rpe?' · RPE '+r.rpe+'/10':''}${r.legs?' · benen '+['','zwaar','normaal','fris'][r.legs]:''}${r.te?' · trainingseffect '+r.te+(r.ate?' / '+r.ate:''):''}</p>${recLine(x.k)}${inLine(r)}${eatPrev(x.k)}${a}<h4>Eten rond de run</h4><p class="hint">Voor: ${sm(x.pre)}${x.gap!=null?' ('+x.gap+' min ervoor)':''}<br>Na: ${sm(x.post)}</p>${tips.map(t=>`<p class="warn">${t}</p>`).join('')}</details>`}
 function effCard(I){const E=I.filter(x=>['rustig','lang'].includes(x.t)&&+x.r.hr>0).sort((a,b)=>a.k.localeCompare(b.k));if(E.length<2)return'';
  const ef=x=>x.r.km*1000/(x.r.hr*x.r.min),last=E.slice(-3),prev=E.slice(0,-3).slice(-3);
  return`<section class="card"><h3>Efficiëntie op rustige en lange runs</h3><div class="tw"><table><thead><tr><th scope="col">Dag</th><th scope="col">Tempo</th><th scope="col">Hartslag</th><th scope="col">m per slag</th><th scope="col">Drift</th></tr></thead><tbody>${E.slice(-8).map(x=>`<tr><th scope="row">${fmt(new Date(x.k+'T12:00'))}</th><td>${fp(x.pace)}/km</td><td>${x.r.hr}</td><td>${(Math.round(ef(x)*100)/100)}</td><td>${x.r.dc!=null?x.r.dc+'%':'–'}</td></tr>`).join('')}</tbody></table></div>${prev.length?`<p class="hint">Je laatste ${last.length} runs: ${Math.round((avg(last.map(ef))/avg(prev.map(ef))-1)*1000)/10}% efficiënter dan de ${prev.length} ervoor. Hogere waarden betekenen meer meters per hartslag. Warmte, slaap en parcours beïnvloeden dit sterk, dus kijk naar de trend over weken.</p>`:'<p class="hint">Na enkele runs zie je hier of je met dezelfde hartslag sneller loopt.</p>'}</section>`}
 function ins(){const s=S.set;
  const I=Object.entries(S.run).filter(([k,r])=>+r.km>0&&+r.min>0).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,r])=>{const L=S.log[k]||[],V=L.filter(x=>x.when==='voor'),N=L.filter(x=>x.when==='na'),mm=V.map(x=>x.mins).filter(Boolean),pre=sum(V),post=sum(N);
   return{k,r,t:target(k).t,pace:r.min/r.km,pre,post,np:V.length>0,nq:N.length>0,pc:pre.c/s.kg,qc:post.c/s.kg,gap:mm.length?Math.min(...mm):null}});
- let h=rpCard()+loadCard()+weekOv();
+ let h=sumCard()+rpCard()+loadCard()+weekOv();
  if(!I.length)return h+'<section class="card"><p class="hint">Nog geen runs. Importeer je .fit-bestanden bij Vandaag, meerdere tegelijk kan. Log je eten als voor of na de run om verbanden te zien. Algemene richtlijnen, geen medisch advies.</p></section>';
  h+=I.slice(0,10).map(runCard).join('')+effCard(I)+rcCard(I)+tagCard();
  let c='';Object.keys(T).forEach(t=>{const A=I.filter(x=>x.t===t&&x.np),hi=A.filter(x=>x.pc>=1),lo=A.filter(x=>x.pc<1);
@@ -337,9 +408,9 @@ function imp(inp){const fs=[...inp.files];if(!fs.length)return;
   if(ok.length){const z=ok[ok.length-1];day=new Date(z+'T12:00');save();render();toast(ok.length+' run'+(ok.length>1?'s':'')+' geïmporteerd. Laatste: '+fmt(day)+', '+S.run[z].km+' km')}else toast('Geen hardloopactiviteit gevonden. Gebruik het originele .fit-bestand van een run.')});inp.value=''}
 function toast(t){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e);setTimeout(()=>{e.textContent=t},50);setTimeout(()=>e.remove(),4000)}
 
-const V={vandaag,rond,inzicht:ins,wedstrijd:wed,meer},TABS=[['vandaag','<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>','Vandaag'],['rond','<path d="M12 3c3.5 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2.5-6.5 6-11z"/>','Rond run'],['inzicht','<path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/>','Inzicht'],['wedstrijd','<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>','Wedstrijd'],['meer','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>','Meer']];
-function render(){const a=document.getElementById('app');a.className=fresh?'in':'';fresh=0;
- a.innerHTML=V[tab]()+((tab==='vandaag'||tab==='rond')?(sheet?sheetH(iso(day)):(tab==='vandaag'?'<button class="fab" onclick="openS()">+ Eten toevoegen</button>':'')):'');
+const V={vandaag,rond,inzicht:ins,meer},TABS=[['vandaag','<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>','Vandaag'],['rond','<path d="M12 3c3.5 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2.5-6.5 6-11z"/>','Rond run'],['inzicht','<path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/>','Inzicht'],['meer','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>','Meer']];
+function render(){const a=document.getElementById('app');a.className=fresh?'in':'';fresh=0;QF=[];
+ a.innerHTML=V[tab]()+((tab==='vandaag'||tab==='rond')?(sheet?sheetH(iso(day)):(tab==='vandaag'?'<button class="fab" onclick="openS(fabM())">+ Eten of drinken</button>':'')):'');
  document.getElementById('nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg>${l}</button>`).join('')}
 const go=t=>{tab=t;sheet=0;fresh=1;render();scrollTo(0,0)},mv=n=>{day=add(day,n);fresh=1;render()},setDay=q=>{day=new Date(q+'T12:00');render()},wmv=n=>{wk=add(wk,7*n);fresh=1;render()};
 const openS=(m,q)=>{sheet=1;sw=m||'gewoon';sl0=q||'';render();document.getElementById('mn').focus()},closeS=()=>{sheet=0;sl0='';render()};
@@ -351,6 +422,7 @@ function addManual(k){const n=v('mn').trim();if(!n)return;const c=+v('mc')||0,p=
  (S.log[k]=S.log[k]||[]).push(Object.assign({n:a===1?n:n+' ('+a+'×)',kcal:kc*a,c:c*a,p:p*a,f:f*a},whn(),{ml:ml*a||undefined}));syncIn(k);sheet=0;sl0='';save();render()}
 const del=(k,i)=>{S.log[k].splice(i,1);syncIn(k);save();render()};
 function setS(){const s=S.set;s.kg=+v('s_kg')||70;s.base=+v('s_base')||2400;s.prot=+v('s_prot')||1.6;Object.keys(T).forEach(k=>{s.carb[k]=+v('c_'+k)||0;s.extra[k]=+v('e_'+k)||0});save()}
+;(async()=>{try{if(window.claude&&claude.use){SM=await claude.use('sample');const b=document.getElementById('askBtn');if(b)b.hidden=!SM}}catch(e){}})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeS()});
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
